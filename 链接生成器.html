@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圣诞树 · 链接生成器</title>
+<style>
+  :root{
+    --bg:#060b16; --panel:#0b1424; --line:rgba(160,190,240,.16);
+    --gold:#F2E3B5; --ink:#e8f0ff; --dim:rgba(190,210,245,.55);
+    --serif:"Songti SC","Noto Serif SC",serif;
+    --sans:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    --mono:"SFMono-Regular","JetBrains Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:
+    radial-gradient(120% 80% at 50% 0%,#0d1a30 0%,#070d1a 55%,#04070f 100%);
+    color:var(--ink);font-family:var(--sans);display:flex;align-items:center;justify-content:center;padding:32px 20px}
+  .wrap{width:min(620px,100%)}
+  h1{font-family:var(--serif);font-weight:300;font-size:26px;letter-spacing:.14em;margin:0 0 6px;text-align:center}
+  .sub{text-align:center;color:var(--dim);font-size:11px;letter-spacing:.26em;margin-bottom:30px}
+  .card{background:linear-gradient(165deg,rgba(16,26,46,.92),rgba(8,14,26,.96));
+    border:1px solid var(--line);border-radius:14px;padding:24px 22px}
+  .row{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .row label{width:74px;flex:none;font-family:var(--serif);font-size:12px;letter-spacing:.22em;color:var(--dim)}
+  input{flex:1;background:rgba(8,14,26,.9);border:1px solid var(--line);border-radius:8px;
+    padding:11px 13px;color:var(--ink);font-size:14px;letter-spacing:.06em;outline:none;font-family:var(--sans)}
+  input:focus{border-color:rgba(216,195,160,.55)}
+  .hint{font-size:11px;color:rgba(150,175,215,.4);margin:-8px 0 18px 86px}
+  .out{margin-top:6px;background:rgba(4,9,18,.9);border:1px solid var(--line);border-radius:10px;
+    padding:14px;font-family:var(--mono);font-size:12px;line-height:1.7;color:#cfe0ff;
+    word-break:break-all;min-height:74px}
+  .acts{display:flex;gap:10px;margin-top:16px}
+  button{flex:1;padding:12px;border-radius:9px;cursor:pointer;font-size:13px;letter-spacing:.12em;
+    background:transparent;border:1px solid rgba(216,195,160,.45);color:var(--gold);
+    transition:.25s;font-family:var(--sans)}
+  button:hover{background:rgba(216,195,160,.10);border-color:rgba(216,195,160,.8)}
+  button.primary{background:rgba(216,195,160,.14)}
+  .tip{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);
+    font-size:12px;line-height:1.9;color:var(--dim)}
+  .tip b{color:var(--gold);font-weight:400}
+  .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(12px);
+    background:rgba(12,20,36,.96);border:1px solid rgba(216,195,160,.4);color:var(--gold);
+    padding:10px 20px;border-radius:99px;font-size:12px;letter-spacing:.16em;opacity:0;
+    transition:.3s;pointer-events:none}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>生成一棵专属的树</h1>
+  <div class="sub">填好三行，得到一条只属于 TA 的链接</div>
+
+  <div class="card">
+    <div class="row"><label>致</label><input id="to" maxlength="8" placeholder="TA 的名字（可不填）"></div>
+    <div class="hint">不填就是「致 你」，谁打开都像是写给他的</div>
+
+    <div class="row"><label>一句祝福</label><input id="m" maxlength="8" placeholder="比如 平安喜乐（可不填）"></div>
+    <div class="hint">不填默认「岁岁平安」</div>
+
+    <div class="row"><label>来自</label><input id="from" maxlength="8" placeholder="你的名字（可不填）"></div>
+    <div class="hint">不填就不显示署名那一行</div>
+
+    <div class="row" style="margin-top:22px">
+      <label>主题色</label>
+      <select id="theme" style="flex:1;background:rgba(8,14,26,.9);border:1px solid var(--line);border-radius:8px;padding:11px 13px;color:var(--ink);font-size:14px;letter-spacing:.06em;outline:none">
+        <option value="0">极光暮雪（默认 · 蓝紫）</option>
+        <option value="1">香槟星夜（黑金奢华）</option>
+        <option value="2">月华绯雪（紫暮粉雪）</option>
+      </select>
+    </div>
+
+    <div class="row" style="margin-top:16px">
+      <label>跳过开箱</label>
+      <input id="skip" type="checkbox" style="flex:none;width:18px;height:18px;accent-color:#c8a860">
+      <span style="font-size:12px;color:var(--dim)">勾上则打开直接播放（默认要长按点亮）</span>
+    </div>
+
+    <div class="out" id="out"></div>
+
+    <div class="acts">
+      <button class="primary" id="copy">复制链接</button>
+      <button id="open">打开看看</button>
+    </div>
+
+    <div class="tip">
+      <b>怎么发：</b>微信里先发一句人话，再粘链接；或者发「保存」下来的祝福卡图片，图片里长按保存、配链接一起发。<br>
+      <b>群发：</b>把名字换一下再生成一条，就是另一个人的专属链接，不用改代码。<br>
+      <b>注意：</b>链接里带着名字，别发到公开群里；发给本人就好。
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const BASE='https://yyds8170-ctrl.github.io/webgl-christmas-tree/';
+const $=id=>document.getElementById(id);
+function build(){
+  const p=new URLSearchParams();
+  const to=$('to').value.trim(), m=$('m').value.trim(), fr=$('from').value.trim();
+  if(to)p.set('to',to);
+  if(m)p.set('m',m);
+  if(fr)p.set('from',fr);
+  const th=$('theme').value;
+  if(th&&th!=='0')p.set('theme',th);
+  if($('skip').checked)p.set('t','1');
+  const q=p.toString();
+  const url=BASE+(q?'?'+q:'');
+  $('out').textContent=url;
+  return url;
+}
+['to','m','from'].forEach(id=>$(id).addEventListener('input',build));
+$('skip').addEventListener('change',build);
+$('theme').addEventListener('change',build);
+$('copy').addEventListener('click',async()=>{
+  const url=build();
+  try{ await navigator.clipboard.writeText(url); toast('已复制'); }
+  catch(e){
+    const t=document.createElement('textarea');t.value=url;document.body.appendChild(t);
+    t.select();document.execCommand('copy');t.remove();toast('已复制');
+  }
+});
+$('open').addEventListener('click',()=>window.open(build(),'_blank'));
+let tt;
+function toast(m){const el=$('toast');el.textContent=m;el.classList.add('on');
+  clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1800);}
+build();
+</script>
+</body>
+</html>
