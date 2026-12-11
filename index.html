@@ -303,50 +303,6 @@ html,body{
 body.zen .dock-wrap,body.zen .merry,body.zen .orbs,body.zen .hint-float{opacity:0!important;pointer-events:none!important}
 body.zen .zen-restore{opacity:.85;pointer-events:auto}
 
-/* ---------- 定制抽屉面板 ---------- */
-.studio-panel{
-  position:fixed;z-index:42;left:50%;bottom:calc(68px + env(safe-area-inset-bottom));
-  transform:translateX(-50%) translateY(14px) scale(.97);
-  width:min(380px,calc(100vw - 28px));padding:24px 24px 20px;border-radius:18px;
-  background:linear-gradient(165deg,rgba(11,18,36,.95),rgba(5,9,20,.97));
-  border:1px solid rgba(242,223,180,.20);
-  backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);
-  box-shadow:0 32px 80px rgba(0,0,0,.72);
-  opacity:0;pointer-events:none;
-  transition:opacity .42s var(--e-out),transform .42s var(--e-out);
-}
-.studio-panel.open{opacity:1;transform:translateX(-50%) translateY(0) scale(1);pointer-events:auto}
-.sp-head{
-  display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;
-}
-.sp-title{font-family:var(--serif);font-size:14px;letter-spacing:.22em;color:var(--gold)}
-.sp-close{
-  width:26px;height:26px;border-radius:50%;border:1px solid var(--line-1);
-  background:transparent;color:var(--ink-3);cursor:pointer;font-size:13px;line-height:1;
-}
-.sp-close:hover{color:var(--ink-1);border-color:var(--line-2)}
-.sp-field{margin-bottom:14px}
-.sp-field label{
-  display:block;font-family:var(--sans);font-size:10px;letter-spacing:.22em;
-  color:var(--ink-3);margin-bottom:6px;
-}
-.sp-field input{
-  width:100%;height:36px;padding:0 12px;border-radius:9px;
-  border:1px solid rgba(255,248,236,.12);background:rgba(255,255,255,.04);
-  color:var(--ink-1);font-family:var(--serif);font-size:14px;letter-spacing:.06em;
-  outline:none;transition:border-color .3s,background .3s;
-}
-.sp-field input:focus{border-color:rgba(242,223,180,.62);background:rgba(255,255,255,.07)}
-.sp-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-.sp-btn{
-  height:38px;border-radius:10px;cursor:pointer;font-family:var(--sans);
-  font-size:11px;letter-spacing:.2em;transition:all .28s var(--e-out);
-}
-.sp-btn.primary{border:0;background:var(--gold);color:#060c18;font-weight:500}
-.sp-btn.primary:hover{background:#fff3d6}
-.sp-btn.ghost{border:1px solid rgba(242,223,180,.32);background:transparent;color:var(--gold)}
-.sp-btn.ghost:hover{background:rgba(242,223,180,.10)}
-
 /* ---------- Toast ---------- */
 .toast{
   position:fixed;z-index:55;left:50%;top:28px;transform:translate(-50%,-10px);
@@ -444,37 +400,12 @@ body.zen .zen-restore{opacity:.85;pointer-events:auto}
     <span class="d-sep"></span>
     <button class="d-btn" id="soundBtn">音效</button>
     <button class="d-btn" id="replayBtn">重播</button>
-    <button class="d-btn" id="studioBtn">定制</button>
     <button class="d-btn" id="saveBtn">海报</button>
     <button class="d-btn" id="zenBtn" title="纯粹赏雪模式">净屏</button>
   </div>
 </div>
 
 <button class="zen-restore" id="zenRestore" title="恢复控制栏" aria-label="恢复控制栏">✦</button>
-
-<!-- 定制与分享抽屉 -->
-<div class="studio-panel" id="studioPanel">
-  <div class="sp-head">
-    <span class="sp-title">定制你的圣诞星愿</span>
-    <button class="sp-close" id="spClose" aria-label="关闭">✕</button>
-  </div>
-  <div class="sp-field">
-    <label for="nameInput">致 · 收件人</label>
-    <input id="nameInput" type="text" maxlength="8" placeholder="例如：小满 / 亲爱的">
-  </div>
-  <div class="sp-field">
-    <label for="wishInput">祝 · 一句心愿</label>
-    <input id="wishInput" type="text" maxlength="10" placeholder="例如：岁岁平安，星河长明">
-  </div>
-  <div class="sp-field">
-    <label for="fromInput">来自 · 署名（选填）</label>
-    <input id="fromInput" type="text" maxlength="8" placeholder="你的名字">
-  </div>
-  <div class="sp-acts">
-    <button class="sp-btn primary" id="makeBtn">点亮预览</button>
-    <button class="sp-btn ghost" id="shareBtn">复制专属链接</button>
-  </div>
-</div>
 
 <div class="toast" id="toast"></div>
 
@@ -2092,7 +2023,6 @@ el('replayBtn').addEventListener('click', e => {
 el('zenBtn').addEventListener('click', e => {
   e.stopPropagation();
   document.body.classList.add('zen');
-  el('studioPanel').classList.remove('open');
 });
 el('zenRestore').addEventListener('click', e => {
   e.stopPropagation();
@@ -2191,67 +2121,10 @@ function buildText(name, wish) {
   textP = arr.length ? makeVAO(new Float32Array(arr)) : null;
 }
 
-/* ---------- 定制抽屉与分享链接 ---------- */
-el('nameInput').value = curName;
-el('wishInput').value = curWish;
-el('fromInput').value = curFrom;
+/* ---------- 封面文字初始化（URL 参数由链接生成器提供） ---------- */
 el('ubTo').textContent = NAME();
 el('ubFrom').textContent = FROM() ? '来自 ' + FROM() : '';
 el('merrySub').textContent = WISH();
-
-const studioPanel = el('studioPanel');
-el('studioBtn').addEventListener('click', e => {
-  e.stopPropagation();
-  studioPanel.classList.toggle('open');
-});
-el('spClose').addEventListener('click', () => studioPanel.classList.remove('open'));
-
-function applyCustom(andCopy = false) {
-  curName = (el('nameInput').value || '').trim().slice(0, 8);
-  curWish = (el('wishInput').value || '').trim().slice(0, 10);
-  curFrom = (el('fromInput').value || '').trim().slice(0, 8);
-
-  el('ubTo').textContent = NAME();
-  el('ubFrom').textContent = FROM() ? '来自 ' + FROM() : '';
-  el('merrySub').textContent = WISH();
-
-  buildText(curName, WISH());
-  textStart = performance.now();
-  Sound.chime();
-
-  if (andCopy) {
-    try {
-      const u = new URL(location.href);
-      u.search = '';
-      if (curName) u.searchParams.set('to', curName);
-      if (curWish) u.searchParams.set('m', curWish);
-      if (curFrom) u.searchParams.set('from', curFrom);
-      if (curThemeIdx > 0) u.searchParams.set('theme', String(curThemeIdx));
-      const urlStr = u.toString();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(urlStr).then(() => toast('专属圣诞链接已复制'));
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = urlStr; document.body.appendChild(ta); ta.select();
-        document.execCommand('copy'); ta.remove();
-        toast('专属圣诞链接已复制');
-      }
-    } catch (err) {
-      toast('已更新星愿，可分享当前网址');
-    }
-  } else {
-    studioPanel.classList.remove('open');
-    toast('已为你点亮专属祝福');
-  }
-}
-
-el('makeBtn').addEventListener('click', () => applyCustom(false));
-el('shareBtn').addEventListener('click', () => applyCustom(true));
-['nameInput', 'wishInput', 'fromInput'].forEach(id => {
-  el(id).addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); applyCustom(false); }
-  });
-});
 
 /* ---------- 高清纪念海报生成（在最终 Composite 后同帧截取，彻底修复 1.0 黑屏 Bug） ---------- */
 function buildPoster() {
