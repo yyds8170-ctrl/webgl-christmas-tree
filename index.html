@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
 <title>星辰圣诞 · 极光与冬夜之诗</title>
-<meta name="description" content="极光冰湖之上的星尘圣诞树 v6.0：WebGL2 实时渲染 —— 礼盒开箱、金色光雨、圣诞小镇、信笺诗行、雪橇与星座、烟花、水晶球冬夜与六套主题。">
+<meta name="description" content="极光冰湖之上的星尘圣诞树 v6.1：WebGL2 实时渲染 —— 礼盒开箱、金色光雨、圣诞小镇、信笺诗行、雪橇与星座、烟花、水晶球冬夜与六套主题，手机 / 平板 / 电脑都能看。">
 <meta name="theme-color" content="#040914">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1l3.1 11.4L31 16l-11.9 3.6L16 31l-3.1-11.4L1 16l11.9-3.6z' fill='%23F2DFB4'/%3E%3C/svg%3E">
 <style>
@@ -243,6 +243,7 @@ body.nocode .codecol,body.zen .codecol,body.globe .codecol{opacity:0}
 #ccPre{margin:0;font:inherit;font-size:9.5px;line-height:1.7;white-space:pre;overflow:hidden}
 .cc-cur{display:inline-block;width:5px;height:10px;margin-left:1px;vertical-align:-1px;background:rgba(190,218,255,.8);animation:curBlink 1.05s steps(2) infinite}
 @keyframes curBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.cc-close,.cc-sub,.cc-backdrop{display:none}
 
 /* ---------- 水晶球金色蝴蝶结 ---------- */
 .globe-bow{
@@ -436,7 +437,40 @@ body.zen .zen-restore{opacity:.88;pointer-events:auto}
 
 /* ---------- 响应式：平板 / 手机横屏 / 手机竖屏 ---------- */
 @media(max-width:1180px){
-  .codecol{display:none}
+  /* 手机 / 平板：代码列改为从左侧滑出的磨砂抽屉，点「代码」展开，可上下滑动阅读 */
+  .codecol{
+    display:block;z-index:46;left:0;top:0;bottom:0;width:min(86vw,360px);max-height:none;
+    padding:calc(env(safe-area-inset-top,0px) + 58px) 20px calc(env(safe-area-inset-bottom,0px) + 104px) 22px;
+    background:linear-gradient(105deg,rgba(6,11,24,.95) 0%,rgba(8,14,30,.91) 68%,rgba(10,17,34,.82) 100%);
+    border-right:1px solid rgba(242,223,180,.26);border-radius:0 22px 22px 0;
+    backdrop-filter:blur(20px) saturate(1.15);-webkit-backdrop-filter:blur(20px) saturate(1.15);
+    box-shadow:26px 0 70px rgba(0,0,0,.55),inset -1px 0 0 rgba(255,255,255,.05);
+    opacity:0;transform:translateX(-104%);pointer-events:none;visibility:hidden;
+    transition:opacity .42s var(--e-out),transform .58s var(--e-out),visibility 0s linear .58s;
+    overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
+    mask-image:linear-gradient(to bottom,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
+  }
+  .codecol.show{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .42s var(--e-out),transform .58s var(--e-out),visibility 0s}
+  body.nocode .codecol,body.zen .codecol,body.globe .codecol{opacity:0;transform:translateX(-104%);pointer-events:none;visibility:hidden}
+  .cc-head{position:relative;font-size:10.5px;letter-spacing:.16em;color:rgba(190,216,255,.86);margin-bottom:4px;padding-right:42px}
+  .cc-head b{width:7px;height:7px}
+  .cc-sub{display:block;font-family:var(--sans);font-size:9.5px;letter-spacing:.14em;color:rgba(186,214,255,.52);margin:0 0 14px}
+  #ccPre{font-size:12px;line-height:1.82;color:rgba(198,222,255,.94);white-space:pre-wrap;word-break:break-word;overflow:visible;text-shadow:0 0 14px rgba(120,170,255,.24)}
+  .cc-cur{width:6px;height:12px;background:rgba(242,223,180,.95)}
+  .cc-close{
+    display:flex;position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:2;
+    width:36px;height:36px;align-items:center;justify-content:center;padding:0;border-radius:50%;
+    border:1px solid rgba(242,223,180,.36);background:rgba(10,18,36,.74);color:var(--gold);
+    font:300 20px/1 var(--sans);cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .cc-close:active{transform:scale(.94);background:rgba(242,223,180,.18)}
+  .cc-backdrop{
+    display:block;position:fixed;inset:0;z-index:44;background:rgba(2,5,14,.50);
+    opacity:0;pointer-events:none;transition:opacity .4s var(--e-out);
+  }
+  .cc-backdrop.show{opacity:1;pointer-events:auto}
+  body.zen .cc-backdrop,body.globe .cc-backdrop{opacity:0!important;pointer-events:none!important}
 }
 @media(max-height:560px){
   .letter{top:calc(env(safe-area-inset-top,0px) + 10px);width:min(27vw,240px)}
@@ -588,11 +622,13 @@ body.zen .zen-restore{opacity:.88;pointer-events:auto}
 <!-- 主题名 Pill -->
 <div class="theme-pill" id="themePill">极光暮雪<i>Aurora Frost</i></div>
 
-<!-- 左侧 Shader 代码列 -->
+<!-- 左侧 Shader 代码列（窄屏为可滑出的代码抽屉） -->
 <aside class="codecol" id="codeCol" aria-hidden="true">
-  <div class="cc-head"><b></b>index.html · webgl2 · VS_P</div>
+  <div class="cc-head"><b></b>index.html · webgl2 · VS_P<button class="cc-close" id="ccClose" type="button" aria-label="收起代码">×</button></div>
+  <div class="cc-sub">本页真实 WebGL2 着色器 · 上下滑动阅读</div>
   <pre id="ccPre"></pre>
 </aside>
+<div class="cc-backdrop" id="ccBackdrop"></div>
 
 <!-- 水晶球金色蝴蝶结 -->
 <svg class="globe-bow" id="globeBow" viewBox="0 0 320 130" aria-hidden="true">
@@ -671,7 +707,7 @@ body.zen .zen-restore{opacity:.88;pointer-events:auto}
 'use strict';
 
 /* =========================================================================
-   V6.0 · 雪国童话 · 六境臻藏版
+   V6.1 · 雪国童话 · 六境臻藏版
    在 V5 极光冬夜诗基础上的全面叙事升级（零依赖单文件）：
    1. 开场叙事：长按点亮 → 3D 金色礼盒浮现 → 开盒光爆 → 爱心从盒中升起 → 散作 S 形流光盘旋
       → 金色光雨凝成树影 → 树自底向顶点亮 → 丝带 / 彩灯 / 星冠依次亮（约 12 秒，t=1 可跳过）
@@ -3805,6 +3841,7 @@ function setGlobe(on) {
   const gb = el('globeBtn');
   if (gb) gb.classList.toggle('on', on);
   if (on) {
+    if (codeNarrow() && codeOn) setCodeOn(false);
     if (cruiseOn) setCruise(false);
     userInteracted = true;
     globeYawOff = 0; globePitchOff = 0; globeShake = 0.4;
@@ -3823,7 +3860,8 @@ el('deerConst').addEventListener('pointerdown', e => e.stopPropagation());
 
 /* ---------- 左侧竖排滚动代码列（本页真实 Shader 源码，逐字打出） ---------- */
 const codeColEl = el('codeCol'), ccPreEl = el('ccPre');
-let codeLines = [], codeLineIdx = 0, codeCharIdx = 0, codeTimer = 0, codeOn = false, codeHoldUntil = 0;
+let codeLines = [], codeLineIdx = 0, codeCharIdx = 0, codeTimer = 0, codeOn = false, codeHoldUntil = 0, codeAutoFollow = true;
+function codeNarrow() { return innerWidth <= 1180; }
 function buildCodeLines() {
   const grab = (src, from) => {
     let s = src;
@@ -3835,7 +3873,8 @@ function buildCodeLines() {
   const fsS = grab(FS_STAR, null).slice(0, 44);
   codeLines = ['// ── VS_P · 万星成形（本页真实着色器） ──']
     .concat(vsP, ['// ── FS_STAR · 星冠 / 月牙抱星 / 六出雪晶 ──'], fsS, ['// ── FS_COMP · ACES 与水晶体 ──'], fsC);
-  codeLineIdx = Math.min(8, codeLines.length - 1); codeCharIdx = 0; codeHoldUntil = 0;
+  // 窄屏抽屉较高，一打开先铺满半屏代码，光标在底部继续往下敲
+  codeLineIdx = Math.min(codeNarrow() ? 46 : 8, codeLines.length - 1); codeCharIdx = 0; codeHoldUntil = 0;
   ccPreEl.textContent = codeLines.slice(0, codeLineIdx).join('\n');
 }
 function codeTick() {
@@ -3846,10 +3885,11 @@ function codeTick() {
   const ln = codeLines[codeLineIdx] || '';
   if (codeCharIdx < ln.length) {
     codeCharIdx = Math.min(ln.length, codeCharIdx + (Math.random() < 0.30 ? 2 : 1));
-    const from = Math.max(0, codeLineIdx - 30);
+    const from = Math.max(0, codeLineIdx - (codeNarrow() ? 240 : 30));
     const visible = codeLines.slice(from, codeLineIdx).join('\n') + (codeLineIdx > from ? '\n' : '') + ln.slice(0, codeCharIdx);
     ccPreEl.textContent = visible;
     const cur = document.createElement('span'); cur.className = 'cc-cur'; ccPreEl.appendChild(cur);
+    if (codeNarrow() && codeAutoFollow) codeColEl.scrollTop = codeColEl.scrollHeight;
     codeTimer = setTimeout(codeTick, 26 + Math.random() * 22);
   } else {
     codeLineIdx++; codeCharIdx = 0;
@@ -3858,23 +3898,37 @@ function codeTick() {
   }
 }
 function setCodeOn(on) {
+  on = !!on;
+  if (on) {
+    if (globeTarget > 0.5) setGlobe(false);
+    if (document.body.classList.contains('zen')) document.body.classList.remove('zen');
+  }
   codeOn = on;
   document.body.classList.toggle('nocode', !on);
-  const b = el('codeBtn'); if (b) b.classList.toggle('on', on);
+  const b = el('codeBtn');
+  if (b) { b.classList.toggle('on', on); b.textContent = on ? '代码 开' : '代码'; }
+  const bd = el('ccBackdrop'); if (bd) bd.classList.toggle('show', on && codeNarrow());
+  codeColEl.setAttribute('aria-hidden', on ? 'false' : 'true');
   clearTimeout(codeTimer);
   if (on) {
     if (!codeLines.length) buildCodeLines();
+    codeAutoFollow = true;
     codeColEl.classList.add('show');
+    codeColEl.scrollTop = codeColEl.scrollHeight;
     codeTimer = setTimeout(codeTick, 900);
   } else {
     codeColEl.classList.remove('show');
   }
 }
 function updateCodeColVisibility() {
-  let on = innerWidth >= 1024;
-  if (urlCode !== null) on = urlCode === '1';
-  else {
-    try { const sv = localStorage.getItem('xmas_code'); if (sv === '0') on = false; else if (sv === '1') on = true; } catch (e) {}
+  // 宽屏（>1180px）默认展开并沿用上次偏好；窄屏默认收起，点「代码」再滑出抽屉，不自动挡屏
+  const narrow = codeNarrow();
+  let on = !narrow;
+  if (!narrow) {
+    if (urlCode !== null) on = urlCode === '1';
+    else {
+      try { const sv = localStorage.getItem('xmas_code'); if (sv === '0') on = false; else if (sv === '1') on = true; } catch (e) {}
+    }
   }
   if (reduceMotion) on = false;
   setCodeOn(on);
@@ -3884,9 +3938,18 @@ function toggleCodeCol() {
   try { localStorage.setItem('xmas_code', next ? '1' : '0'); } catch (e) {}
   urlCode = null;
   setCodeOn(next);
-  toast(next ? '代码列已展开 · 本页真实着色器' : '代码列已收起');
+  if (next) toast(codeNarrow() ? 'Shader 源码已展开 · 上下滑动阅读' : '代码列已展开 · 本页真实着色器');
+  else toast('代码列已收起');
 }
 el('codeBtn').addEventListener('click', e => { e.stopPropagation(); toggleCodeCol(); });
+el('ccClose').addEventListener('click', e => { e.stopPropagation(); if (codeOn) toggleCodeCol(); });
+el('ccClose').addEventListener('pointerdown', e => e.stopPropagation());
+el('ccBackdrop').addEventListener('click', e => { e.stopPropagation(); if (codeOn) toggleCodeCol(); });
+el('ccBackdrop').addEventListener('pointerdown', e => e.stopPropagation());
+codeColEl.addEventListener('scroll', () => {
+  if (!codeNarrow()) return;
+  codeAutoFollow = (codeColEl.scrollHeight - codeColEl.scrollTop - codeColEl.clientHeight) < 60;
+}, { passive: true });
 
 function selectTheme(idx) {
   if (isNaN(idx) || idx < 0 || idx >= THEMES.length || idx === curThemeIdx) return;
@@ -3936,7 +3999,11 @@ el('zenRestore').addEventListener('click', e => {
 addEventListener('keydown', e => {
   if (!UB.done) return;
   const k = e.key;
-  if (e.code === 'Escape') { if (document.body.classList.contains('zen')) document.body.classList.remove('zen'); else closeCard(); }
+  if (e.code === 'Escape') {
+    if (document.body.classList.contains('zen')) document.body.classList.remove('zen');
+    else if (codeOn && codeNarrow()) toggleCodeCol();
+    else closeCard();
+  }
   else if (e.code === 'Space') { e.preventDefault(); el('galaxyBtn').click(); }
   else if (k === 'w' || k === 'W') el('wishBtn').click();
   else if (k === 'c' || k === 'C') el('orbitBtn').click();
@@ -4314,6 +4381,8 @@ try {
   const mq = matchMedia('(prefers-reduced-motion: reduce)');
   reduceMotion = mq.matches;
   mq.addEventListener('change', e => { reduceMotion = e.target.matches; updateCodeColVisibility(); });
+  const mqWide = matchMedia('(max-width:1180px)');
+  mqWide.addEventListener('change', () => updateCodeColVisibility());
 } catch (e) {}
 document.addEventListener('visibilitychange', () => {
   hidden = document.hidden;
