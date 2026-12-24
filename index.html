@@ -173,7 +173,7 @@ html,body{
   transition:max-width 2.3s var(--e-out);
 }
 /* v7.1：书写显现改用 max-width 擦除 + 渐变色扫光。不再用 clip-path，也不对 background-clip:text 叠大半径阴影 ——
-   部分 GPU / 软件光栅下这两者会和渐变字叠出「点状重影」，去除后既干净又更稳 */
+   部分 GPU / 软件光栅下这两者会和渐变字叠出「点状重影」，调整后既干净又更稳 */
 .merry.show .merry-script{max-width:26em;animation:msSweep 3.6s 1.15s var(--e-out) forwards}
 @keyframes msSweep{0%{background-position:115% 0}100%{background-position:-65% 0}}
 .merry-sub{
@@ -5061,39 +5061,62 @@ const NAME = () => curName || t('you');
 const WISH = () => curWish || getDefaultWish();
 const FROM = () => curFrom || '';
 
+/* v8 链接配置：通过 ?g= 读取专属链接里的定制内容 */
+const GIFT_KEY = new TextEncoder().encode('xmas-heartlight-2026-gift-v1');
+function giftFnv(bytes){ let h=2166136261; for(let i=0;i<bytes.length;i++){ h ^= bytes[i]; h = Math.imul(h,16777619) >>> 0; } return h>>>0; }
+function giftB64u(bytes){ let s=''; for(let i=0;i<bytes.length;i++) s+=String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function giftUnb64u(str){ str=str.replace(/-/g,'+').replace(/_/g,'/'); while(str.length%4) str+='='; const bin=atob(str); const out=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i); return out; }
+function giftDecode(raw){
+  try{
+    if (!raw || raw.indexOf('v1.') !== 0) return null;
+    const dec = giftUnb64u(raw.slice(3));
+    if (dec.length < 5) return null;
+    const body = dec.subarray(0, dec.length - 4);
+    const plain = new Uint8Array(body.length);
+    for (let i=0;i<body.length;i++){
+      const k = GIFT_KEY[i % GIFT_KEY.length] ^ ((i * 131 + 17) & 255) ^ ((i * i + 7) & 255);
+      plain[i] = body[i] ^ k;
+    }
+    let sum = 0; for (let i=0;i<4;i++) sum |= dec[dec.length - 4 + i] << (i * 8);
+    if ((giftFnv(plain) >>> 0) !== (sum >>> 0)) return null;
+    return JSON.parse(new TextDecoder().decode(plain));
+  } catch(e){ return null; }
+}
 (function readURL() {
   try {
     const q = new URLSearchParams(location.search);
-    const g = (k, len = 8) => { const v = q.get(k); return v ? String(v).trim().slice(0, len) : ''; };
-    if (g('to')) curName = g('to', 8);
-    if (g('m', 10)) curWish = g('m', 10);
-    if (g('from')) curFrom = g('from', 8);
-    const th = parseInt(q.get('theme'), 10);
-    if (!isNaN(th) && th >= 0 && th < THEMES.length) { curThemeIdx = th; urlTheme = th; }
-    skipRitual = (q.get('skip') === '1' || q.get('t') === '1');
-    autoGlobe = (q.get('globe') === '1');
-    const cd = q.get('code');
-    if (cd === '0' || cd === '1') urlCode = cd;
-    // v7 新参数：语言 / 语气 / 音乐盒 / 一封信（letter=1 用默认信，letter=正文 用自定义信）
-    const lg = (q.get('lang') || '').toLowerCase();
+    const cfg = giftDecode(q.get('g'));
+    if (!cfg || typeof cfg !== 'object') return;
+    const gs = (k, len = 8) => typeof cfg[k] === 'string' ? cfg[k].trim().slice(0, len) : '';
+    const gn = (k, min, max) => { const v = cfg[k]; const n = typeof v === 'number' ? v : parseInt(v, 10); return (!isNaN(n) && n >= min && n <= max) ? n : null; };
+    if (gs('n')) curName = gs('n', 8);
+    if (gs('w', 10)) curWish = gs('w', 10);
+    if (gs('f')) curFrom = gs('f', 8);
+    const th = gn('h', 0, THEMES.length - 1);
+    if (th !== null) { curThemeIdx = th; urlTheme = th; }
+    skipRitual = (cfg.s === 1 || cfg.s === true || cfg.s === '1');
+    autoGlobe = (cfg.b === 1 || cfg.b === true || cfg.b === '1');
+    if (cfg.c === 0 || cfg.c === '0' || cfg.c === 1 || cfg.c === '1') urlCode = String(cfg.c);
+    const lg = String(cfg.g || '').toLowerCase();
     urlLang = (lg === 'tw' || lg === 'zh-tw' || lg === 'zh_tw' || lg === 'zh-hant') ? 'tw' : (lg === 'en' ? 'en' : ((lg === 'zh' || lg === 'zh-cn' || lg === 'zh-hans') ? 'zh' : ''));
-    const tn = (q.get('tone') || '').toLowerCase();
+    const tn = String(cfg.o || '').toLowerCase();
     urlTone = (tn === 'warm' || tn === 'poetic' || tn === 'cheerful') ? tn : '';
-    const tu = parseInt(q.get('tune'), 10);
-    if (!isNaN(tu) && tu >= 0 && tu <= 2) urlTune = tu;
-    if (q.has('letter')) { letterMode = true; const raw = q.get('letter'); urlLetter = (raw && raw !== '1') ? raw.slice(0, 120) : ''; }
+    const tu = gn('u', 0, 2);
+    if (tu !== null) urlTune = tu;
+    if (cfg.l !== undefined && cfg.l !== null) {
+      letterMode = true;
+      if (typeof cfg.l === 'string') urlLetter = cfg.l.slice(0, 120);
+      else urlLetter = '';
+    }
   } catch (e) {}
 })();
 // 语言 / 语气：URL > localStorage > 默认；主题：URL 指定 > 自动跟随 > 记忆的主题
-setLangVars(urlLang || storeGet('xmas_lang', 'zh'));
-TONE = urlTone || storeGet('xmas_tone', 'warm');
+/* 默认设置：简体中文 / 温馨 / 按北京时间与当天节日选主题 */
+setLangVars(urlLang || 'zh');
+TONE = urlTone || 'warm';
 if (!POEMS[0][LANG] || !POEMS[0][LANG][TONE]) { setLangVars('zh'); TONE = 'warm'; }
 if (urlTheme >= 0) { curThemeIdx = urlTheme; autoTime = false; }
-else if (storeGet('xmas_autotime', '1') === '0') {
-  autoTime = false;
-  const st = parseInt(storeGet('xmas_theme', ''), 10);
-  if (!isNaN(st) && st >= 0 && st < THEMES.length) curThemeIdx = st;
-} else {
+else {
   autoTime = true;
   curThemeIdx = themeForTime(Date.now());
 }
