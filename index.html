@@ -2585,8 +2585,9 @@ function letterHeadingForFest(nowMs) {
       const idx = parseInt(String(e.k).slice(5), 10) || 0;
       if (typeof TERM_EN !== 'undefined' && TERM_EN[idx]) return TERM_EN[idx];
     }
+    return (b.m === 12 && b.d <= 26) ? 'Merry Christmas' : 'A Letter for You';
   }
-  // 默认页平日按季节换抬头；专属链接沿用原来的抬头规则
+  // 没有节日时，默认页按季节换抬头；专属链接沿用原来的抬头规则
   if (!giftLinkApplied) return SEASON_HEADING[seasonForTime(t)] || 'A Letter for You';
   return (b.m === 12 && b.d <= 26) ? 'Merry Christmas' : 'A Letter for You';
 }
