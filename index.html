@@ -800,6 +800,23 @@ body.zen .topbar>*,body.gaming .topbar>*{pointer-events:none!important}
 .lt-env-to b{font-weight:400;font-size:17px;letter-spacing:.14em;color:#fff7e6;margin-left:.2em}
 .lt-env-hint{font-size:10.5px;letter-spacing:.18em;color:rgba(200,214,244,.62);animation:envBreath 2.6s ease-in-out infinite}
 @keyframes envBreath{0%,100%{opacity:.5}50%{opacity:1}}
+/* 季节信笺配色（仅平日默认信） */
+.lt-modal[data-season="spring"] .lt-env{background:linear-gradient(160deg,#2a4a3a 0%,#1b352a 55%,#11241c 100%);border-color:rgba(255,214,224,.44);box-shadow:0 28px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+.lt-modal[data-season="spring"] .lt-env-flap{background:linear-gradient(170deg,#3f6850,#254534 72%);border-bottom-color:rgba(255,224,230,.28)}
+.lt-modal[data-season="spring"] .lt-seal{background:radial-gradient(circle at 35% 30%,#ffc4d2,#c25d78 70%);border-color:rgba(255,238,242,.62);box-shadow:0 6px 18px rgba(110,30,55,.45),inset 0 2px 4px rgba(255,255,255,.36)}
+.lt-modal[data-season="spring"] .lt-env-hint{color:rgba(255,232,238,.7)}
+.lt-modal[data-season="summer"] .lt-env{background:linear-gradient(160deg,#1a4d5e 0%,#103645 55%,#09232f 100%);border-color:rgba(255,231,170,.46);box-shadow:0 28px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+.lt-modal[data-season="summer"] .lt-env-flap{background:linear-gradient(170deg,#2b6575,#174150 72%);border-bottom-color:rgba(255,234,180,.3)}
+.lt-modal[data-season="summer"] .lt-seal{background:radial-gradient(circle at 35% 30%,#ffe6a0,#d18a2c 70%);border-color:rgba(255,246,214,.66);box-shadow:0 6px 18px rgba(120,70,10,.42),inset 0 2px 4px rgba(255,255,255,.4);color:#fff8e6}
+.lt-modal[data-season="summer"] .lt-env-hint{color:rgba(220,244,252,.74)}
+.lt-modal[data-season="autumn"] .lt-env{background:linear-gradient(160deg,#4b2f2a 0%,#332020 55%,#211416 100%);border-color:rgba(248,206,160,.46);box-shadow:0 28px 70px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,236,214,.1)}
+.lt-modal[data-season="autumn"] .lt-env-flap{background:linear-gradient(170deg,#684035,#452a27 72%);border-bottom-color:rgba(248,214,174,.3)}
+.lt-modal[data-season="autumn"] .lt-seal{background:radial-gradient(circle at 35% 30%,#ffd292,#b45a2c 70%);border-color:rgba(255,232,206,.64);box-shadow:0 6px 18px rgba(95,35,10,.46),inset 0 2px 4px rgba(255,255,255,.36);color:#fff6e4}
+.lt-modal[data-season="autumn"] .lt-env-hint{color:rgba(255,229,206,.72)}
+.lt-modal[data-season="winter"] .lt-env{background:linear-gradient(160deg,#203c5d 0%,#132b48 55%,#0a1b31 100%);border-color:rgba(212,234,255,.5);box-shadow:0 28px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14)}
+.lt-modal[data-season="winter"] .lt-env-flap{background:linear-gradient(170deg,#355a80,#1c3856 72%);border-bottom-color:rgba(214,236,255,.32)}
+.lt-modal[data-season="winter"] .lt-seal{background:radial-gradient(circle at 35% 30%,#e2f2ff,#618db6 70%);border-color:rgba(244,251,255,.7);box-shadow:0 6px 18px rgba(20,50,85,.48),inset 0 2px 4px rgba(255,255,255,.5);color:#ffffff}
+.lt-modal[data-season="winter"] .lt-env-hint{color:rgba(220,238,255,.76)}
 .lt-modal.open .lt-env{opacity:0;transform:translateY(-50%) translateY(-26px) scale(.94);pointer-events:none}
 .lt-modal.open .lt-env-flap{transform:rotateX(180deg)}
 .lt-modal.open .lt-seal{transform:translate(-50%,-50%) scale(1.3);opacity:0}
@@ -1943,9 +1960,93 @@ const LETTER_DEF = {
     cheerful: 'Hey there, hello!\nI heard this tree glows, so I stuffed my wishes inside:\nEat well, sleep early, keep your wallet full,\nand stay happy every single day!'
   }
 };
+/* 平日默认信：按季节换文案、抬头、火漆与信封配色 */
+const SEASON_HEADING = { spring: 'Spring Letter', summer: 'Summer Letter', autumn: 'Autumn Letter', winter: 'Winter Letter' };
+const SEASON_SEAL = { spring: '❀', summer: '☀', autumn: '☾', winter: '❄' };
+const SEASON_LETTERS = {
+  spring: {
+    zh: {
+      warm: '春风把枝头吹软了。\n路边的花开了，天也亮得早了一些。\n愿你这个春天，心里也有新芽，\n日子松松软软，慢慢变好。',
+      poetic: '风从南方来，带着一点花香。\n我把这一季的春光折好，放进信里寄给你。\n愿你走过的每条路都开满花，\n抬头就是好天气。',
+      cheerful: '春天来啦！\n风变暖了，花也上班了。\n愿你今年少熬夜、多出门晒太阳，\n好事像春笋一样，一茬接一茬！'
+    },
+    tw: {
+      warm: '春風把枝頭吹軟了。\n路邊的花開了，天也亮得早了一些。\n願你這個春天，心裏也有新芽，\n日子鬆鬆軟軟，慢慢變好。',
+      poetic: '風從南方來，帶着一點花香。\n我把這一季的春光摺好，放進信裏寄給你。\n願你走過的每條路都開滿花，\n抬頭就是好天氣。',
+      cheerful: '春天來啦！\n風變暖了，花也上班了。\n願你今年少熬夜、多出門曬太陽，\n好事像春筍一樣，一茬接一茬！'
+    },
+    en: {
+      warm: 'Spring is here, soft and slow.\nThe trees are turning green again, and the days are getting longer.\nMay something gentle take root in your heart this season,\nand grow a little brighter every day.',
+      poetic: 'The wind carries the scent of blossoms from the south.\nI folded a little spring light into this letter and sent it to you.\nMay flowers follow every road you walk,\nand may the sky above you always be kind.',
+      cheerful: 'Spring is finally here!\nThe breeze is warmer and the flowers are clocking in.\nGet some sun, take more walks, and go to bed a little earlier —\ngood things are about to sprout one after another!'
+    }
+  },
+  summer: {
+    zh: {
+      warm: '夏天到了，晚风里有一点冰汽水的甜。\n树荫很长，白天也很亮。\n愿你忙完之后有地方乘凉，\n有人陪你吃瓜、看月亮，慢慢过完这个夏天。',
+      poetic: '蝉声把夏天拉得很长，\n傍晚的风从河面上吹过来。\n我把一片树荫和半轮月亮写进信里，\n愿你在这个季节，心里常有清凉。',
+      cheerful: '夏天来啦！\n西瓜要挑最甜的，空调要开最舒服的，\n愿你晒不黑、睡得香，\n一整个夏天都有好心情和冰镇好运！'
+    },
+    tw: {
+      warm: '夏天到了，晚風裏有一點冰汽水的甜。\n樹蔭很長，白天也很亮。\n願你忙完之後有地方乘涼，\n有人陪你喫瓜、看月亮，慢慢過完這個夏天。',
+      poetic: '蟬聲把夏天拉得很長，\n傍晚的風從河面上吹過來。\n我把一片樹蔭和半輪月亮寫進信裏，\n願你在這個季節，心裏常有清涼。',
+      cheerful: '夏天來啦！\n西瓜要挑最甜的，冷氣要開最舒服的，\n願你曬不黑、睡得香，\n一整個夏天都有好心情和冰鎮好運！'
+    },
+    en: {
+      warm: 'Summer is here, with a little sweetness in the evening breeze.\nThe shade is long and the daylight lingers.\nI hope you find a cool place to rest when the day is done,\nand someone to share watermelon and watch the moon with.',
+      poetic: 'Cicadas stretch the summer out,\nand the evening wind drifts in from the river.\nI tucked a patch of shade and half a moon into this letter —\nmay this season keep you cool and calm inside.',
+      cheerful: 'Summer is here!\nPick the sweetest watermelon and set the AC just right.\nStay happy, sleep well, and may good luck arrive ice-cold all summer long!'
+    }
+  },
+  autumn: {
+    zh: {
+      warm: '入秋了，风里开始有桂花的味道。\n天高了一点，月色也清了一点。\n愿你这一季的忙碌都有收成，\n早晚添衣，心里温暖。',
+      poetic: '秋天把天空擦得很蓝，\n晚风里飘着桂花香。\n我拾了一片落叶夹进信里，\n愿你想念的人都在身边，想做的事都有回音。',
+      cheerful: '秋天来啦！\n桂花香了，栗子热了，螃蟹也肥了。\n愿你胃口好、精神足，\n好事像秋天的果子一样，一筐一筐地来！'
+    },
+    tw: {
+      warm: '入秋了，風裏開始有桂花的味道。\n天高了一點，月色也清了一點。\n願你這一季的忙碌都有收成，\n早晚添衣，心裏溫暖。',
+      poetic: '秋天把天空擦得很藍，\n晚風裏飄着桂花香。\n我拾了一片落葉夾進信裏，\n願你想念的人都在身邊，想做的事都有回音。',
+      cheerful: '秋天來啦！\n桂花香了，栗子熱了，螃蟹也肥了。\n願你胃口好、精神足，\n好事像秋天的果子一樣，一筐一筐地來！'
+    },
+    en: {
+      warm: 'Autumn has arrived, and the wind smells faintly of osmanthus.\nThe sky sits a little higher, and the moonlight feels clearer.\nMay the work of this season bring you a good harvest —\ndress for the cooler evenings, and keep your heart warm.',
+      poetic: 'Autumn wipes the sky a deeper blue,\nand the evening wind carries the scent of osmanthus.\nI pressed a fallen leaf between these lines —\nmay the people you miss stay close, and the things you wish for find their way back.',
+      cheerful: 'Autumn is here!\nOsmanthus is blooming, chestnuts are roasting, and the crabs are plump.\nMay you eat well, feel great, and have good news come in baskets, like the harvest!'
+    }
+  },
+  winter: {
+    zh: {
+      warm: '入冬了，风冷了一点，灯光也显得更暖。\n记得喝热的，手别冻着。\n愿你这个冬天有人惦记，\n屋里暖，心里也亮。',
+      poetic: '冬天把夜色拉长，\n星星在冷空气里格外清楚。\n我借一点炉火的光写这封信，\n愿你三冬暖，春不寒，夜里有好梦。',
+      cheerful: '冬天到啦！\n围巾戴好，热奶茶安排上，\n愿你这个冬天不怕冷、不生病，\n好事像雪花一样，一片一片往你身上落！'
+    },
+    tw: {
+      warm: '入冬了，風冷了一點，燈光也顯得更暖。\n記得喝熱的，手別凍着。\n願你這個冬天有人惦記，\n屋裏暖，心裏也亮。',
+      poetic: '冬天把夜色拉長，\n星星在冷空氣裏格外清楚。\n我借一點爐火的光寫這封信，\n願你三冬暖，春不寒，夜裏有好夢。',
+      cheerful: '冬天到啦！\n圍巾戴好，熱奶茶安排上，\n願你這個冬天不怕冷、不生病，\n好事像雪花一樣，一片一片往你身上落！'
+    },
+    en: {
+      warm: 'Winter is here. The wind is colder, and every warm light feels a little softer.\nDrink something hot and keep your hands warm.\nMay someone be thinking of you this winter —\na warm room, a bright heart.',
+      poetic: 'Winter makes the night longer,\nand the stars look clearer in the cold air.\nI wrote this letter by the glow of a small fire —\nmay your winter be gentle, your spring arrive early, and your dreams stay sweet.',
+      cheerful: 'Winter is here!\nWrap up warm and get yourself a hot drink.\nMay you stay cozy, healthy, and lucky all season —\ngood things falling on you like snowflakes, one after another!'
+    }
+  }
+};
+function seasonForTime(nowMs) {
+  const b = bjParts(nowMs == null ? Date.now() : nowMs);
+  if (b.m >= 3 && b.m <= 5) return 'spring';
+  if (b.m >= 6 && b.m <= 8) return 'summer';
+  if (b.m >= 9 && b.m <= 11) return 'autumn';
+  return 'winter';
+}
+function getSeasonLetter(nowMs) {
+  const pack = SEASON_LETTERS[seasonForTime(nowMs)] || SEASON_LETTERS.winter;
+  return (pack[LANG] && pack[LANG][TONE]) || pack.zh.warm;
+}
 function getDefaultWish() { return WISH_DEF[LANG][TONE]; }
 /* ══════════ v8：节日感知「一封信」文案库 ══════════
-   优先级：openLetter 自定义 / URL letter=手填文案  >  当天节日专属信  >  语气通用信（LETTER_DEF）
+   优先级：openLetter 自定义 / URL 手填文案  >  当天节日专属信；默认页平日用季节信（SEASON_LETTERS），专属链接平日沿用语气通用信（LETTER_DEF）
    覆盖：24 个手写节日（中英 + 繁体自动转写）＋ 全部 24 节气四时模板 ＋ 其余节日动态名称模板（日日不同） */
 const FEST_LETTERS = {
  "xmasEve": {
@@ -2469,12 +2570,15 @@ function getFestivalLetter(nowMs) {
   return _applyFestTpl(tpl[tn] || tpl.warm, nm);
 }
 function getDefaultLetter() {
-  return getFestivalLetter(Date.now()) || (LETTER_DEF[LANG] && LETTER_DEF[LANG][TONE]) || LETTER_DEF.zh.warm;
+  const plain = (LETTER_DEF[LANG] && LETTER_DEF[LANG][TONE]) || LETTER_DEF.zh.warm;
+  const fest = getFestivalLetter(Date.now());
+  if (fest) return fest;
+  return giftLinkApplied ? plain : (getSeasonLetter(Date.now()) || plain);
 }
 function letterHeadingForFest(nowMs) {
-  const b = bjParts(nowMs == null ? Date.now() : nowMs);
-  const tod = todaysFestivals(nowMs == null ? Date.now() : nowMs);
-  const e = mainFestOf(tod);
+  const t = nowMs == null ? Date.now() : nowMs;
+  const b = bjParts(t);
+  const e = mainFestOf(todaysFestivals(t));
   if (e) {
     if (FEST_EN_SCRIPT[e.k]) return FEST_EN_SCRIPT[e.k];
     if (e.kind === 'term') {
@@ -2482,13 +2586,14 @@ function letterHeadingForFest(nowMs) {
       if (typeof TERM_EN !== 'undefined' && TERM_EN[idx]) return TERM_EN[idx];
     }
   }
-  // 十二月仍保留圣诞信笺的经典抬头，其余日子用更通用的「A Letter for You」
+  // 默认页平日按季节换抬头；专属链接沿用原来的抬头规则
+  if (!giftLinkApplied) return SEASON_HEADING[seasonForTime(t)] || 'A Letter for You';
   return (b.m === 12 && b.d <= 26) ? 'Merry Christmas' : 'A Letter for You';
 }
 function letterSealForFest(nowMs) {
-  const tod = todaysFestivals(nowMs == null ? Date.now() : nowMs);
-  const e = mainFestOf(tod);
-  if (!e) return '✦';
+  const t = nowMs == null ? Date.now() : nowMs;
+  const e = mainFestOf(todaysFestivals(t));
+  if (!e) return giftLinkApplied ? '✦' : (SEASON_SEAL[seasonForTime(t)] || '✦');
   if (e.k === 'valentine' || e.k === 'love520' || e.k === 'qixi' || e.k === 'xmasEve' || e.k === 'xmas') return '♥';
   if (e.k === 'midautumn') return '☾';
   if (e.k === 'newyear' || e.k === 'nye' || e.k === 'spring' || e.k === 'chuxi') return '✧';
@@ -5053,6 +5158,7 @@ let curThemeIdx = 0;
 let skipRitual = false;
 let autoGlobe = false, urlCode = null;
 let urlTheme = -1, urlLetter = '', letterMode = false, urlLang = '', urlTone = '', urlTune = -1;
+let giftLinkApplied = false;                 // 是否带有效的专属链接配置
 let autoTime = true;                       // v7：跟随节日与时辰自动换主题
 function storeGet(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
 function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -5087,6 +5193,7 @@ function giftDecode(raw){
     const q = new URLSearchParams(location.search);
     const cfg = giftDecode(q.get('g'));
     if (!cfg || typeof cfg !== 'object') return;
+    giftLinkApplied = true;
     const gs = (k, len = 8) => typeof cfg[k] === 'string' ? cfg[k].trim().slice(0, len) : '';
     const gn = (k, min, max) => { const v = cfg[k]; const n = typeof v === 'number' ? v : parseInt(v, 10); return (!isNaN(n) && n >= min && n <= max) ? n : null; };
     if (gs('n')) curName = gs('n', 8);
@@ -7071,6 +7178,9 @@ function fillLetterMeta() {
   const now = Date.now(), b = bjParts(now);
   const tod = todaysFestivals(now);
   const mainFest = mainFestOf(tod);
+  const season = (!giftLinkApplied && !mainFest) ? seasonForTime(now) : '';
+  const lm = el('letterModal');
+  if (lm) { if (season) lm.dataset.season = season; else delete lm.dataset.season; }
   const lun = solar2lunar(b.y, b.m, b.d);
   const nm = NAME();
   el('ltEnvTo').textContent = nm;
@@ -8183,7 +8293,7 @@ function resetForReplayV7() {
   syncV7Menu();
 }
 
-/* ---------- 开箱之后：v7 的定时问候 / URL letter 自动来信 ---------- */
+/* ---------- 开箱之后：节日问候与自动来信 ---------- */
 function v7AfterOpen() {
   updateTimeUI(true);
   syncV7Menu();
@@ -8195,7 +8305,7 @@ function v7AfterOpen() {
       if (!letterOpen && !clipOpen && !menuOpen && !document.body.classList.contains('gaming')) toast(festGreet(mf));
     }, (CFG.timeline.full + 0.6) * 1000);
   }
-  if (letterMode && !letterAutoShown) {
+  if ((!giftLinkApplied || letterMode) && !letterAutoShown) {
     letterAutoShown = true;
     setTimeout(() => {
       if (UB.done && !letterOpen && !clipOpen && !document.body.classList.contains('gaming')) openLetter('', true);
