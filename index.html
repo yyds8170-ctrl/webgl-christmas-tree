@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
 <title>星辰圣诞 · 心动星愿</title>
-<meta name="description" content="一棵用代码现场点亮的圣诞树。平安夜会自己换成心形星冠，点开一封信，会收到写给今天的节日来信；还有九套主题、雪夜小镇、烟花、水晶球，以及一场把整棵树化作心形星屑的「心动绽放」。">
+<meta name="description" content="一棵用代码现场点亮的圣诞树。有九套主题、会看北京时间和节日的雪夜小镇，还有一封随节日和四季变化的信；开场结束后，这封信会自己展开。">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:title" content="星辰圣诞 · 心动星愿">
@@ -8495,7 +8495,7 @@ window.__xmas = {
   stepTheme(d) { stepTheme(d); return curThemeIdx; },
   heartBloom() { return startHeartBloom({ force: true }); },
   heartBloomAt(t) {
-    // QA 钩子：把心动绽放冻结在指定秒数（用于逐帧截图检查），传 null 解除
+    // 把心动绽放冻结在指定秒数，方便慢慢看画面；传 null 解除
     if (t === null || t === undefined) { heartBloomFreeze = null; return true; }
     if (!heartBloomOn) {
       heartBloomOn = true; heartBloomT0 = performance.now();
